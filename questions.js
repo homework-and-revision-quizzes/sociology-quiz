@@ -5,8 +5,6 @@
 const QUIZ = {
   title: "Year 10 Sociology: 50-question knowledge check",
   subtitle: "Autumn 1: The Sociological Approach · Autumn 2: Research Methods",
-  idMin: 101,
-  idMax: 136,
   sections: [
     {
       term: "Autumn 1: The Sociological Approach",

@@ -53,9 +53,6 @@
   }
   button.btn.secondary { background: #fff; color: var(--navy); }
   button.btn:disabled { opacity: .4; cursor: default; }
-  label { font-weight: 700; display: block; margin-bottom: 6px; }
-  input[type=number] { font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; width: 140px; }
-  .error { color: var(--bad); margin-top: 8px; min-height: 1.5em; }
   ul.rules { padding-left: 20px; margin: 0 0 16px; }
   .score { font-size: 3rem; font-weight: 800; color: var(--navy); line-height: 1; }
   table { width: 100%; border-collapse: collapse; font-size: .95rem; }
@@ -81,12 +78,12 @@ const LETTERS = ["A", "B", "C", "D"];
 const all = [];
 QUIZ.sections.forEach((s, si) => s.questions.forEach(q => all.push({ ...q, n: all.length + 1, si })));
 
-const state = { id: null, page: 0, answers: {} };   // answers: { questionNumber: "A" }
+const state = { page: 0, answers: {} };   // answers: { questionNumber: "A" }
 const app = document.getElementById("app");
 
 function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
-// ---- Screen 1: enter ID ----
+// ---- Screen 1: start ----
 function showStart() {
   app.innerHTML = `
     <h1>${esc(QUIZ.title)}</h1>
@@ -96,26 +93,14 @@ function showStart() {
         <li>There are ${all.length} questions. Each is worth 1 mark and has one correct answer.</li>
         <li>Read every option before you choose. More than one may sound right; pick the best one.</li>
         <li>You can go back and change answers until you press <b>Finish</b>.</li>
-        <li>Do not type your name. Use the ID number your teacher gave you.</li>
+        <li>Your answers are not saved or sent anywhere. This is just for you.</li>
       </ul>
-      <label for="id">Your ID number</label>
-      <input id="id" type="number" inputmode="numeric" min="${QUIZ.idMin}" max="${QUIZ.idMax}" placeholder="${QUIZ.idMin}">
-      <div class="error" id="err"></div>
       <button class="btn" id="go">Start</button>
     </div>`;
-  const input = document.getElementById("id");
-  input.focus();
-  const start = () => {
-    const v = Number(input.value);
-    if (!Number.isInteger(v) || v < QUIZ.idMin || v > QUIZ.idMax) {
-      document.getElementById("err").textContent = `Enter an ID between ${QUIZ.idMin} and ${QUIZ.idMax}.`;
-      return;
-    }
-    state.id = v; state.page = 0; state.answers = {};
+  document.getElementById("go").onclick = () => {
+    state.page = 0; state.answers = {};
     showSection();
   };
-  document.getElementById("go").onclick = start;
-  input.onkeydown = e => { if (e.key === "Enter") start(); };
 }
 
 // ---- Screen 2: one section at a time ----
@@ -127,7 +112,6 @@ function showSection() {
 
   app.innerHTML = `
     <div class="bar-wrap">
-      <span>ID ${state.id}</span>
       <div class="bar"><div style="width:${(done / all.length) * 100}%"></div></div>
       <span>${done} / ${all.length} answered</span>
     </div>
@@ -198,7 +182,7 @@ function showResults() {
 
   app.innerHTML = `
     <h1>Your results</h1>
-    <p class="sub">ID ${state.id} · ${new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</p>
+    <p class="sub">${new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</p>
     <div class="card">
       <div class="score">${score} / ${all.length}</div>
       <p style="margin:6px 0 0;color:var(--muted)">${pct}%</p>
